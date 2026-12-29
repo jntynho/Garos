@@ -170,6 +170,17 @@ fun MainAppShell(viewModel: MainViewModel) {
     val pendingStreamClipSelection by viewModel.pendingStreamClipSelection.collectAsStateWithLifecycle()
     val currentSettings by viewModel.settings.collectAsStateWithLifecycle()
     val isRadialNavEnabled = false
+    val navShellContext = LocalContext.current
+    remember(navShellContext) {
+        com.example.ui.components.glass.LiquidDroidNavPreferences.hydrate(navShellContext)
+        true
+    }
+    val liquidDroidDiffusion by com.example.ui.components.glass.LiquidDroidNavPreferences.diffusion.collectAsStateWithLifecycle()
+    val isLiquidDroidNavEnabled = com.example.data.local.entity.NavBarStyle.fromId(currentSettings.navBarStyle) ==
+        com.example.data.local.entity.NavBarStyle.LIQUID_DROID
+    val isHomeSearchExpanded by viewModel.isHomeSearchExpanded.collectAsStateWithLifecycle()
+    val kanimeSearchQuery by viewModel.kanimeSearchQuery.collectAsStateWithLifecycle()
+    val isNavSearchActive = isHomeSearchExpanded || (currentScreen is ScreenState.Kanime && kanimeSearchQuery.isNotEmpty())
     LaunchedEffect(currentSettings.animationDurationMs) {
         AppMotion.updateDurationMs(currentSettings.animationDurationMs)
     }
