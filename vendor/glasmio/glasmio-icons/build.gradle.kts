@@ -7,7 +7,7 @@ plugins {
 }
 android {
     namespace = "io.github.neoruaa.glasmio.icons"
-    compileSdk = 36
+    compileSdk { version = release(37) { minorApiLevel = 1 } }
     defaultConfig { minSdk = 31 }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21
