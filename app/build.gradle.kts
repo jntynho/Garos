@@ -11,7 +11,7 @@ android {
 
   defaultConfig {
     applicationId = "com.aistudio.applet.zrrckm"
-    minSdk = 24
+    minSdk = 31
     targetSdk = 35
     val vCode = (providers.gradleProperty("versionCode").orNull
         ?: System.getenv("GITHUB_RUN_NUMBER")
@@ -77,8 +77,8 @@ android {
     }
   }
   compileOptions {
-    sourceCompatibility = JavaVersion.VERSION_11
-    targetCompatibility = JavaVersion.VERSION_11
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
   }
   buildFeatures {
     compose = true
@@ -138,6 +138,7 @@ dependencies {
   implementation(libs.coil.compose)
   implementation(libs.coil.svg)
   implementation(libs.haze)
+  implementation(project(":glasmio-scaffold"))
   implementation(libs.androidx.media3.exoplayer)
   implementation(libs.androidx.media3.ui)
   implementation(libs.androidx.media3.exoplayer.hls)

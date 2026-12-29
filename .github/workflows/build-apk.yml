@@ -17,7 +17,15 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
+
+      - uses: android-actions/setup-android@v3
+        with:
+          cmdline-tools-version: 15859902
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+
+      - run: sdkmanager 'platforms;android-36' 'platforms;android-37.1' 'ndk;27.1.12297006' 'cmake;3.22.1'
 
       - uses: gradle/actions/setup-gradle@v4
         with:

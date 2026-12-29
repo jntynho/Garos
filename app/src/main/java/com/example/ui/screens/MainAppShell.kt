@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import io.github.neoruaa.glasmio.glass.render.backdrops.layerBackdrop
+
 import android.content.pm.ActivityInfo
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -398,6 +400,15 @@ fun MainAppShell(viewModel: MainViewModel) {
     }.apply { targetState = shouldShowBottomBar }
     val keepHazeCapture = navBarVisibleState.currentState || navBarVisibleState.targetState
     val hazeState = remember { HazeState() }
+    val glasmioBackdrop = io.github.neoruaa.glasmio.glass.render.backdrops.rememberLayerBackdrop()
+    val liquidDroidCompactProgress = androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (isNavSearchActive) 1f else 0f,
+        animationSpec = androidx.compose.animation.core.spring(
+            dampingRatio = 0.85f,
+            stiffness = 380f
+        ),
+        label = "liquid_droid_compact_progress"
+    )
 
     com.example.ui.components.ProvideSharedShimmer {
     CompositionLocalProvider(
@@ -572,7 +583,9 @@ fun MainAppShell(viewModel: MainViewModel) {
                                 .appScreenBackground(palette.bg)
                                 .clipToBounds()
                                 .then(
-                                    if (keepHazeCapture) {
+                                    if (isLiquidDroidNavEnabled) {
+                                        Modifier.layerBackdrop(glasmioBackdrop)
+                                    } else if (keepHazeCapture) {
                                         Modifier.haze(state = hazeState)
                                     } else {
                                         Modifier
@@ -1095,11 +1108,54 @@ fun MainAppShell(viewModel: MainViewModel) {
                                     handleTabReselectedById(item.id)
                                 }
 
-                                com.example.ui.components.glass.MochyNavigationBar(
-                                    selectedId = selectedTabId,
-                                    onItemSelected = handleTabSelected,
-                                    onItemReselected = handleTabReselected
-                                )
+                                if (isLiquidDroidNavEnabled) {
+                                    val isDarkTheme = palette.bg.red * 0.299f + palette.bg.green * 0.587f + palette.bg.blue * 0.114f < 0.5f
+                                    val glassAppearance = remember(liquidDroidDiffusion) {
+                                        io.github.neoruaa.glasmio.core.GlassAppearance(
+                                            liquidGlassEnabled = true,
+                                            reduceTransparency = false,
+                                            adaptiveColorScheme = false,
+                                            glassDiffusion = liquidDroidDiffusion
+                                        )
+                                    }
+                                    io.github.neoruaa.glasmio.core.GlasmioTheme(
+                                        isDark = isDarkTheme,
+                                        appearance = glassAppearance
+                                    ) {
+                                        CompositionLocalProvider(
+                                            io.github.neoruaa.glasmio.glass.LocalGlassBackdrop provides glasmioBackdrop
+                                        ) {
+                                            com.example.ui.components.glass.LiquidDroidNavigationBar(
+                                                selectedId = selectedTabId,
+                                                onItemSelected = handleTabSelected,
+                                                onItemReselected = handleTabReselected,
+                                                onSearch = {
+                                                    if (currentScreen is ScreenState.Home) {
+                                                        viewModel.setHomeSearchExpanded(!isHomeSearchExpanded)
+                                                    } else {
+                                                        viewModel.navigateTo(ScreenState.Home)
+                                                        viewModel.setHomeSearchExpanded(true)
+                                                    }
+                                                },
+                                                compactProgress = liquidDroidCompactProgress,
+                                                onExpand = {
+                                                    if (isHomeSearchExpanded || viewModel.searchQuery.value.isNotEmpty()) {
+                                                        viewModel.collapseAndClearHomeSearch()
+                                                    }
+                                                    if (currentScreen is ScreenState.Kanime && kanimeSearchQuery.isNotEmpty()) {
+                                                        viewModel.setKanimeSearchQuery("")
+                                                    }
+                                                }
+                                            )
+                                        }
+                                    }
+                                } else {
+                                    com.example.ui.components.glass.MochyNavigationBar(
+                                        selectedId = selectedTabId,
+                                        onItemSelected = handleTabSelected,
+                                        onItemReselected = handleTabReselected
+                                    )
+                                }
                             }
                         }
 

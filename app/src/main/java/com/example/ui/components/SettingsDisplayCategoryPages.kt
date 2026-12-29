@@ -64,6 +64,8 @@ fun SettingsDisplayThemeColorsPage(
     onIconStyleChange: (String) -> Unit,
     showHeaderIconCircles: Boolean = true,
     onShowHeaderIconCirclesChange: (Boolean) -> Unit = {},
+    navBarStyle: String = com.example.data.local.entity.NavBarStyle.MOCHY_FROSTED.id,
+    onNavBarStyleChange: (String) -> Unit = {},
     animationDurationMs: Int = AppMotion.DefaultNormalDurationMs,
     onAnimationDurationMsChange: (Int) -> Unit = {},
     heroModeEnabled: Boolean = false,
@@ -87,10 +89,14 @@ fun SettingsDisplayThemeColorsPage(
     remember(context) {
         com.example.ui.theme.ThemeTintPreferences.hydrate(context)
         CardBadgeAccentPreferences.hydrate(context)
+        com.example.ui.components.glass.LiquidDroidNavPreferences.hydrate(context)
         true
     }
     val tintStrength by com.example.ui.theme.ThemeTintPreferences.tintStrength.collectAsState()
     val accentCardBadges by CardBadgeAccentPreferences.useAccent.collectAsStateWithLifecycle()
+    val liquidDroidDiffusion by com.example.ui.components.glass.LiquidDroidNavPreferences.diffusion.collectAsStateWithLifecycle()
+    val isLiquidDroidSelected = com.example.data.local.entity.NavBarStyle.fromId(navBarStyle) ==
+        com.example.data.local.entity.NavBarStyle.LIQUID_DROID
 
     val clampedAnimationMs = animationDurationMs.coerceIn(AppMotion.MinDurationMs, AppMotion.MaxDurationMs)
     var draftAnimationMs by remember(clampedAnimationMs) { mutableStateOf(clampedAnimationMs) }
@@ -123,6 +129,85 @@ fun SettingsDisplayThemeColorsPage(
                 }
             }
         )
+
+        Spacer(modifier = Modifier.height(SettingsTokens.GroupSpacing))
+
+        Column {
+            SettingsSectionHeader(text = "Navigation Bar")
+            GroupedCard {
+                SettingsRow(
+                    title = "Liquid Droid Navigation Bar",
+                    subtitle = if (isLiquidDroidSelected) "Liquid glass (5 tabs + search)" else "Default navigation bar",
+                    trailing = {
+                        AppSwitch(
+                            checked = isLiquidDroidSelected,
+                            onCheckedChange = { enabled ->
+                                val nextStyle = if (enabled) {
+                                    com.example.data.local.entity.NavBarStyle.LIQUID_DROID.id
+                                } else {
+                                    com.example.data.local.entity.NavBarStyle.MOCHY_FROSTED.id
+                                }
+                                onNavBarStyleChange(nextStyle)
+                                onPreferenceChanged()
+                            },
+                            modifier = Modifier.testTag("liquid_droid_nav_switch")
+                        )
+                    },
+                    onClick = {
+                        val nextStyle = if (isLiquidDroidSelected) {
+                            com.example.data.local.entity.NavBarStyle.MOCHY_FROSTED.id
+                        } else {
+                            com.example.data.local.entity.NavBarStyle.LIQUID_DROID.id
+                        }
+                        onNavBarStyleChange(nextStyle)
+                        onPreferenceChanged()
+                    },
+                    modifier = Modifier.testTag("settings_liquid_droid_nav_row")
+                )
+
+                AnimatedVisibility(visible = isLiquidDroidSelected) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 12.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = "Diffusion (扩散)",
+                                color = settingsColors.textPrimary,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Medium
+                            )
+                            Text(
+                                text = "${(liquidDroidDiffusion * 100f).roundToInt()}%",
+                                color = settingsColors.textSecondary,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
+                        Slider(
+                            value = liquidDroidDiffusion,
+                            onValueChange = { next ->
+                                com.example.ui.components.glass.LiquidDroidNavPreferences.setDiffusion(context, next)
+                            },
+                            onValueChangeFinished = { onPreferenceChanged() },
+                            valueRange = 0f..1f,
+                            colors = SliderDefaults.colors(
+                                thumbColor = accent,
+                                activeTrackColor = accent
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("liquid_droid_diffusion_slider")
+                        )
+                    }
+                }
+            }
+        }
 
         Spacer(modifier = Modifier.height(SettingsTokens.GroupSpacing))
 

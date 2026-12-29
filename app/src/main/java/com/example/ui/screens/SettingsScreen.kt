@@ -439,6 +439,10 @@ fun SettingsScreen(
                                     onShowHeaderIconCirclesChange = { next ->
                                         viewModel.updateSettings { it.copy(showHeaderIconCircles = next) }
                                     },
+                                    navBarStyle = currentSettings.navBarStyle,
+                                    onNavBarStyleChange = { next ->
+                                        viewModel.updateSettings { it.copy(navBarStyle = next) }
+                                    },
                                     animationDurationMs = currentSettings.animationDurationMs,
                                     onAnimationDurationMsChange = { next ->
                                         val clamped = AppMotion.clampDurationMs(next)

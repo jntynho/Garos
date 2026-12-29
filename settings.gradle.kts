@@ -25,3 +25,7 @@ dependencyResolutionManagement {
 rootProject.name = "Goony"
 
 include(":app")
+for (module in listOf("glasmio-core", "glasmio-icons", "glasmio-glass", "glasmio-ui", "glasmio-scaffold")) {
+  include(":$module")
+  project(":$module").projectDir = file("vendor/glasmio/$module")
+}
